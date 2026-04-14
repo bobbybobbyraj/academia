@@ -1,0 +1,44 @@
+# Render Blueprint: https://render.com/docs/infrastructure-as-code
+# New → Blueprint → Connect this repo → Render reads render.yaml
+#
+# After the first successful deploy:
+# 1. Open the **static site** service → copy its URL (https://….onrender.com).
+# 2. Open the **API** service → Environment → set CLIENT_URL to that exact URL (no trailing slash) → Save (API will redeploy).
+
+services:
+  - type: web
+    name: academic-authenticity-api
+    runtime: node
+    region: oregon
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+
+  - type: web
+    name: academic-authenticity-web
+    runtime: static
+    region: oregon
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: academic-authenticity-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
