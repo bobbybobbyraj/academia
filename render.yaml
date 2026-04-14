@@ -25,10 +25,10 @@ services:
       - key: CLIENT_URL
         sync: false
 
+  # Static sites cannot set `region` in Blueprint (Render global CDN).
   - type: web
     name: academic-authenticity-web
     runtime: static
-    region: oregon
     rootDir: client
     buildCommand: npm install && npm run build
     staticPublishPath: dist
